@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow | CLI Task Manager</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#19213a;--muted:#70788c;--line:#e7eaf2;--primary:#5b5ce2;--green:#16865b;--amber:#a96808;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}.layout{min-height:100vh;display:grid;grid-template-columns:235px 1fr}
+aside{background:#171a35;color:#fff;padding:28px 20px}.brand{font-size:20px;font-weight:800;letter-spacing:-.5px}.mark{display:inline-grid;place-items:center;background:#6869f0;width:34px;height:34px;border-radius:10px;margin-right:9px}.navhead{margin:43px 0 12px 8px;color:#9297ba;font-size:10px;letter-spacing:1.5px;font-weight:800}.nav{padding:12px;border-radius:9px;color:#c8cbe0;font-size:13px}.nav.active{background:#30315c;color:white}.note{margin-top:42px;border:1px solid #444660;border-radius:12px;padding:14px;color:#c8cbe0;font-size:11px;line-height:1.6}
+main{padding:32px clamp(16px,4vw,52px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:12px}.eyebrow{color:var(--primary);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}h1{font-size:32px;letter-spacing:-1px;margin:5px 0}.sub,.muted{color:var(--muted);font-size:12px}.date{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 28px #19213a0b}.stat{padding:18px}.stat label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:28px;margin-top:8px}.content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:17px;align-items:start}.panel{padding:20px;margin-bottom:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}h2{font-size:16px;margin:0}.muted{font-size:11px}.tools{display:flex;gap:8px;margin-bottom:14px}input,select{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:white;color:var(--ink);font:inherit;font-size:12px;outline:none}input:focus,select:focus{border-color:var(--primary)}.tools input{flex:1}button{border:0;border-radius:8px;background:var(--primary);color:white;padding:10px 13px;font-weight:700;font-size:12px;cursor:pointer}button:hover{filter:brightness(.94)}button.alt{background:#efefff;color:#4d4ec6}button.del{background:#fff0f0;color:#bd4545;padding:6px 8px}table{width:100%;border-collapse:collapse;min-width:520px;text-align:left}th{font-size:10px;color:#8990a2;text-transform:uppercase;letter-spacing:.7px;padding:11px 8px;border-bottom:1px solid var(--line)}td{font-size:12px;padding:13px 8px;border-bottom:1px solid #f0f1f5;vertical-align:middle}.tasktitle{font-weight:700}.desc{font-size:10px;color:var(--muted);margin-top:4px}.tag,.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700;background:#f0f1f6;color:#60677a}.status.pending{background:#fff4dc;color:var(--amber)}.status.completed{background:#e7f7ef;color:var(--green)}.actions{display:flex;gap:5px}.actions button{font-size:10px;padding:6px 8px}.empty{text-align:center;padding:28px;color:var(--muted);font-size:12px}.track{height:9px;background:#eff0f6;border-radius:20px;overflow:hidden;margin:12px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#696af0,#8c79f5);transition:width .2s}.line{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.catrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f1f5;font-size:12px}.catrow:last-child{border:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid input{grid-column:span 2}.formgrid select,.formgrid button{width:100%}.msg{min-height:17px;font-size:11px;color:var(--green);margin-top:8px}footer{text-align:center;color:#969bad;font-size:10px;padding:10px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}aside{padding:14px 20px}.navhead,.nav,.note{display:none}.brand{text-align:center}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){main{padding:22px 13px}.content{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.date{display:none}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.formgrid{grid-template-columns:1fr}.formgrid input{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><div class="brand"><span class="mark">✓</span>TaskFlow</div><div class="navhead">WORKSPACE</div><div class="nav active">▦ &nbsp; Overview</div><div class="nav">☷ &nbsp; All Tasks</div><div class="nav">◷ &nbsp; Progress Report</div><div class="note">A visual browser dashboard for the Python CLI Task Manager project.</div></aside>
+<main>
+<header class="top"><div><div class="eyebrow">Your workspace</div><h1>Task overview</h1><div class="sub">Plan clearly. Stay focused. Get things done.</div></div><div class="date" id="today"></div></header>
+<section class="stats">
+<div class="stat"><label>Total tasks</label><strong id="total">0</strong></div><div class="stat"><label>Completed</label><strong id="completed">0</strong></div><div class="stat"><label>Pending</label><strong id="pending">0</strong></div><div class="stat"><label>Completion</label><strong id="rate">0%</strong></div>
+</section>
+<div class="content">
+<section class="panel">
+<div class="head"><div><h2>My tasks</h2><span class="muted">Search and manage your task list</span></div><span class="tag" id="shown">0 tasks</span></div>
+<div class="tools"><input id="search" placeholder="Search title or description..." aria-label="Search tasks"><select id="catFilter"><option>All</option><option>Study</option><option>Work</option><option>Personal</option><option>Health</option></select><select id="statusFilter"><option>All</option><option>Pending</option><option>Completed</option></select></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No matching tasks. Try another filter or add a task.</div></div>
+</section>
+<div>
+<section class="panel"><div class="head"><h2>Progress report</h2><span class="muted">Live summary</span></div><div class="line"><span>Completion rate</span><b id="rate2">0%</b></div><div class="track"><div class="fill" id="fill"></div></div><div class="line"><span id="doneText">0 completed</span><span id="pendingText">0 pending</span></div><h2 style="margin-top:25px">Tasks by category</h2><div id="categories"></div></section>
+<section class="panel"><div class="head"><h2>Add a task</h2><span class="muted">Quick entry</span></div><form id="form" class="formgrid"><input id="title" placeholder="Task title" maxlength="80" required><input id="description" placeholder="Short description" maxlength="140" required><select id="category" required><option value="">Choose category</option><option>Study</option><option>Work</option><option>Personal</option><option>Health</option></select><button type="submit">+ Add task</button></form><div id="message" class="msg" role="status"></div></section>
+</div></div>
+<footer>Python CLI Task Manager · HTML dashboard preview · Browser demo data</footer>
+</main></div>
+<script>
+"use strict";
+const KEY="taskflow-dashboard-demo-v1";
+const CATEGORIES=["Study","Work","Personal","Health"];
+const starter=[
+{id:1,title:"Complete Python assignment",description:"Finish the task manager project requirements",category:"Study",status:"Pending"},
+{id:2,title:"Review Django documentation",description:"Read about views, URLs, and templates",category:"Work",status:"Completed"},
+{id:3,title:"Organize weekly schedule",description:"Plan personal tasks for the coming week",category:"Personal",status:"Pending"},
+{id:4,title:"Take an evening walk",description:"Make time for a short outdoor walk",category:"Health",status:"Completed"}
+];
+function load(){try{const value=localStorage.getItem(KEY);return value?JSON.parse(value):starter.map(x=>({...x}));}catch(e){return starter.map(x=>({...x}));}}
+let tasks=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks));}catch(e){message("Browser storage unavailable; changes may not persist.",true);}}
+function message(text,error=false){const el=document.getElementById("message");el.textContent=text;el.style.color=error?"#bd4545":"var(--green)";}
+function counts(){const completed=tasks.filter(t=>t.status==="Completed").length;const pending=tasks.length-completed;return{total:tasks.length,completed,pending,rate:tasks.length?Math.round(completed/tasks.length*100):0};}
+function renderStats(){const c=counts();document.getElementById("total").textContent=c.total;document.getElementById("completed").textContent=c.completed;document.getElementById("pending").textContent=c.pending;document.getElementById("rate").textContent=c.rate+"%";document.getElementById("rate2").textContent=c.rate+"%";document.getElementById("fill").style.width=c.rate+"%";document.getElementById("doneText").textContent=c.completed+" completed";document.getElementById("pendingText").textContent=c.pending+" pending";
+const box=document.getElementById("categories");box.replaceChildren();CATEGORIES.forEach(category=>{const row=document.createElement("div");row.className="catrow";const name=document.createElement("span");name.textContent=category;const value=document.createElement("b");value.textContent=tasks.filter(t=>t.category===category).length;row.append(name,value);box.append(row);});}
+function visible(){const q=document.getElementById("search").value.trim().toLowerCase(),cat=document.getElementById("catFilter").value,status=document.getElementById("statusFilter").value;return tasks.filter(t=>(t.title.toLowerCase().includes(q)||t.description.toLowerCase().includes(q))&&(cat==="All"||t.category===cat)&&(status==="All"||t.status===status));}
+function actionButton(label,cls,callback,id){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",()=>callback(id));return b;}
+function renderTasks(){const body=document.getElementById("rows");body.replaceChildren();const list=visible();document.getElementById("shown").textContent=list.length+(list.length===1?" task":" tasks");document.getElementById("empty").hidden=list.length!==0;
+list.forEach(t=>{const tr=document.createElement("tr"),td1=document.createElement("td"),title=document.createElement("div"),desc=document.createElement("div");title.className="tasktitle";title.textContent=t.title;desc.className="desc";desc.textContent=t.description;td1.append(title,desc);const td2=document.createElement("td"),tag=document.createElement("span");tag.className="tag";tag.textContent=t.category;td2.append(tag);const td3=document.createElement("td"),status=document.createElement("span");status.className="status "+t.status.toLowerCase();status.textContent=t.status;td3.append(status);const td4=document.createElement("td"),actions=document.createElement("div");actions.className="actions";actions.append(actionButton(t.status==="Pending"?"Complete":"Reopen","alt",toggle,t.id),actionButton("Delete","del",remove,t.id));td4.append(actions);tr.append(td1,td2,td3,td4);body.append(tr);});}
+function render(){renderStats();renderTasks();}
+function toggle(id){const task=tasks.find(t=>t.id===id);if(!task)return;task.status=task.status==="Pending"?"Completed":"Pending";save();render();}
+function remove(id){tasks=tasks.filter(t=>t.id!==id);save();render();message("Task deleted.");}
+document.getElementById("form").addEventListener("submit",event=>{event.preventDefault();const title=document.getElementById("title").value.trim(),description=document.getElementById("description").value.trim(),category=document.getElementById("category").value;if(!title||!description){message("Enter both title and description.",true);return;}if(!CATEGORIES.includes(category)){message("Choose a valid category.",true);return;}const id=tasks.reduce((m,t)=>Math.max(m,t.id),0)+1;tasks.push({id,title,description,category,status:"Pending"});save();event.target.reset();render();message("Task added successfully.");});
+["search","catFilter","statusFilter"].forEach(id=>{document.getElementById(id).addEventListener("input",renderTasks);document.getElementById(id).addEventListener("change",renderTasks);});
+document.getElementById("today").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}).format(new Date());
+render();
+</script>
+</body>
+</html>
